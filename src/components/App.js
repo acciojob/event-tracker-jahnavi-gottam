@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import moment from "moment";
 import { Calendar, momentLocalizer } from "react-big-calendar";
-import "./../styles/App.css";
 import "react-big-calendar/lib/css/react-big-calendar.css";
+import "./../styles/App.css";
 
 const localizer = momentLocalizer(moment);
 
@@ -17,9 +17,7 @@ const App = () => {
     date: moment().format("YYYY-MM-DD"),
   });
 
-  const selectedEvent = events.find(
-    (event) => event.id === selectedEventId
-  );
+  const selectedEvent = events.find((event) => event.id === selectedEventId);
 
   const filteredEvents = events.filter((event) => {
     const isPast = moment(event.start)
@@ -31,11 +29,11 @@ const App = () => {
     return true;
   });
 
-  const openCreatePopup = (date) => {
+  const openCreatePopup = (date = new Date()) => {
     setForm({
       title: "",
       location: "",
-      date: moment(date || new Date()).format("YYYY-MM-DD"),
+      date: moment(date).format("YYYY-MM-DD"),
     });
     setSelectedEventId(null);
     setPopup("create");
@@ -59,10 +57,7 @@ const App = () => {
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    setForm((currentForm) => ({
-      ...currentForm,
-      [name]: value,
-    }));
+    setForm((currentForm) => ({ ...currentForm, [name]: value }));
   };
 
   const saveEvent = (event) => {
@@ -103,14 +98,15 @@ const App = () => {
     }
 
     setPopup("");
+    setSelectedEventId(null);
   };
 
   const deleteEvent = () => {
     setEvents((currentEvents) =>
       currentEvents.filter((event) => event.id !== selectedEventId)
     );
-    setSelectedEventId(null);
     setPopup("");
+    setSelectedEventId(null);
   };
 
   const eventStyleGetter = (event) => {
@@ -150,22 +146,20 @@ const App = () => {
           </button>
         </header>
 
-        <div className="event-tracker__toolbar">
-          <div className="event-filters">
-            {["All", "Past", "Upcoming"].map((filterName) => (
-              <button
-                type="button"
-                key={filterName}
-                className={`btn filter-button ${
-                  filter === filterName ? "active" : ""
-                }`}
-                onClick={() => setFilter(filterName)}
-              >
-                {filterName}
-              </button>
-            ))}
-          </div>
-        </div>
+        <nav className="event-filters" aria-label="Filter events">
+          {["All", "Past", "Upcoming"].map((filterName) => (
+            <button
+              key={filterName}
+              type="button"
+              className={`btn filter-button ${
+                filter === filterName ? "active" : ""
+              }`}
+              onClick={() => setFilter(filterName)}
+            >
+              {filterName}
+            </button>
+          ))}
+        </nav>
 
         <section className="calendar-container">
           <Calendar
@@ -187,7 +181,10 @@ const App = () => {
           <div
             className="mm-popup__overlay"
             onMouseDown={(event) => {
-              if (event.target === event.currentTarget) setPopup("");
+              if (event.target === event.currentTarget) {
+                setPopup("");
+                setSelectedEventId(null);
+              }
             }}
           >
             <section
@@ -207,11 +204,10 @@ const App = () => {
                       <strong>Date:</strong>{" "}
                       {moment(selectedEvent.start).format("MMMM D, YYYY")}
                     </p>
-                    {selectedEvent.location && (
-                      <p>
-                        <strong>Location:</strong> {selectedEvent.location}
-                      </p>
-                    )}
+                    <p>
+                      <strong>Location:</strong>{" "}
+                      {selectedEvent.location || "Not specified"}
+                    </p>
                   </div>
 
                   <footer className="mm-popup__box__footer">
@@ -242,10 +238,11 @@ const App = () => {
                   </header>
 
                   <div className="mm-popup__box__body event-form">
-                    <label>
+                    <label htmlFor="event-title">
                       Event Title
                       <input
                         autoFocus
+                        id="event-title"
                         name="title"
                         type="text"
                         placeholder="Event Title"
@@ -255,9 +252,10 @@ const App = () => {
                       />
                     </label>
 
-                    <label>
+                    <label htmlFor="event-location">
                       Event Location
                       <input
+                        id="event-location"
                         name="location"
                         type="text"
                         placeholder="Event Location"
@@ -266,9 +264,10 @@ const App = () => {
                       />
                     </label>
 
-                    <label>
+                    <label htmlFor="event-date">
                       Date
                       <input
+                        id="event-date"
                         name="date"
                         type="date"
                         value={form.date}
